@@ -16,12 +16,13 @@ namespace WebAppCoreDemo.Controllers
     {
         ILogger<AuthController> _logger; //logging
         IConfiguration _config;
-
+        AzureAIService _aiservice;
         IUserRepository _userRepository; //repo pattern 
-        public AuthController(IConfiguration configuration,IUserRepository userRepository, ILogger<AuthController> logger) { 
+        public AuthController(IConfiguration configuration,IUserRepository userRepository, ILogger<AuthController> logger, AzureAIService aiservice) { 
             _config = configuration;
               _userRepository = userRepository;
             _logger = logger;
+            _aiservice = aiservice;
         }
 
         [HttpGet]
@@ -89,6 +90,15 @@ namespace WebAppCoreDemo.Controllers
         public IActionResult getAllDBUsers(int Id)
         {
             var response = _userRepository.GetAllUsers();
+
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("/chat")]
+        public IActionResult getChat(string  prompt)
+        {
+            var response = _aiservice.GetAgentResponseAsync(prompt);
 
             return Ok(response);
         }
