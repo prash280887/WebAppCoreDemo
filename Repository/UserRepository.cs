@@ -11,23 +11,29 @@ namespace WebAppCoreDemo.Repository
          _context = appDBContext;
         }
 
-        public IEnumerable<Users> GetAllUsers()
+        public IEnumerable<UserInfo> GetAllUsers()
         {
             // Explcit 
-          //  _context.Users.Entry().Reference(x => x.Email);
+            //  _context.Users.Entry().Reference(x => x.Email);
 
-            _context.Users.AsNoTracking().ToList(); // .Include(x => x.Email);
-            return _context.Users.ToList();
+            var users = new List<UserInfo>();
+
+            users.Add(new UserInfo() { Id = 1, Name = "prash", Email = "pk@gmail.com" });
+            users.Add(new UserInfo() { Id = 2, Name = "rock", Email = "rock@gmail.com" });
+
+            return users;
+          //  _context.Users.AsNoTracking().ToList(); // .Include(x => x.Email);
+           // return _context.Users.ToList();
             
         }
 
-        public void AddUser(Users user)
+        public void AddUser(UserInfo user)
         {
             try
             {
                 _context.Database.BeginTransaction();
 
-                _context.Users.Add(new Users() { Id = 1, Name = "p", Email = "pk@gmail.com" });
+                _context.Users.Add(new UserInfo() { Id = 1, Name = "p", Email = "pk@gmail.com" });
                 _context.SaveChanges();
 
                 _context.Database.CommitTransaction();

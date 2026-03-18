@@ -1,5 +1,7 @@
+using Azure.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -15,6 +17,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IUserRepository,UserRepository>();
+builder.Services.AddScoped<AzureAIService>();
+
 
 builder.Services.AddOpenApi();
 
@@ -73,20 +77,30 @@ if (app.Environment.IsDevelopment())
 
 //builder.Host.UseSerilog();
 
-// - Logging Exceptions Globally - MiddelWare 
-//   Use middleware for global exception logging:
-//app.UseExceptionHandler(errorApp =>
-//{
-//    errorApp.Run(async context =>
-//    {
-//        var exceptionHandlerPathFeature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>();
-//        var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-//        logger.LogError(exceptionHandlerPathFeature?.Error, "Unhandled exception");
+// - Logging Exceptions Globally - 
+// 1. MiddelWare -- UseExceptionHandler 
+// 2. Use custome middleware : InvokeAsync() --- request.
+// 3. Ilogger<DIclass> DI and - Try catch 
+// 4. Applicaation Insights and Log Ananlytics Workspace
+app.UseExceptionHandler(appError =>
+{
+    appError.Run(async context =>
+    {
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "application/json";
 
-//        context.Response.StatusCode = 500;
-//        await context.Response.WriteAsync("An error occurred!");
-//    });
-//});
+        var error = context.Features.Get<IExceptionHandlerFeature>();
+        if (error != null)
+        {
+            await context.Response.WriteAsJsonAsync(new
+            {
+                StatusCode = 500,
+                Message = "Internal Server Error",
+                Detail = error.Error.Message // remove in production
+            });
+        }
+    });
+});
 
 //How to monitor or Telemetry / mETRIC - PROMETHUS gRAFANA 
 
@@ -104,7 +118,6 @@ app.UseHttpsRedirection();
 
 //AUTH 
 app.UseAuthentication();
-
 app.UseAuthorization();
 
 app.MapControllers();

@@ -11,7 +11,7 @@ namespace WebAppCoreDemo
         {
         }
 
-        public DbSet<Users> Users { get; set; }
+        public DbSet<UserInfo> Users { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

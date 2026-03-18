@@ -2,7 +2,7 @@
 
 namespace WebAppCoreDemo.Model
 {
-    public class Users
+    public class UserInfo
     {
         [Required]
         public int Id { get; set; }

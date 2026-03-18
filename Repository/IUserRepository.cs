@@ -5,8 +5,8 @@ namespace WebAppCoreDemo.Repository
     public interface IUserRepository
     {
 
-        public IEnumerable<Users> GetAllUsers();
+        public IEnumerable<UserInfo> GetAllUsers();
 
-        public void AddUser(Users user);
+        public void AddUser(UserInfo user);
     }
 }
